@@ -15,7 +15,7 @@ export default function ContactPage() {
   function handleSubmit(e) {
     e.preventDefault();
     if (!name || !email || !message) {
-      setError('Name, email ar message — sob gulo lagbe.');
+      setError('Name, email and message — all are required.');
       return;
     }
     setError('');

@@ -1,6 +1,6 @@
 // BloodBond Frontend - Manage Blood Banks (Admin only)
-// Bank add koro, stock update koro. Sudhu admin.
-// Edit panel bank-er card-er nichei khule - info + proti group-er bag count.
+// Add banks, update stock. Admin only.
+// The edit panel opens right under the bank's card - info + bag count per group.
 
 'use client';
 
@@ -26,13 +26,13 @@ export default function AdminBloodBanksPage() {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
 
-  // Edit state: kon bank edit hocche + tar info + proti group-er bag count.
+  // Edit state: which bank is being edited + its info + bag count per group.
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(emptyForm);
   const [editStock, setEditStock] = useState({});
-  // editStockSaved: prottek group-er SAVE KORA (ashol) bag count.
-  // Save button sudhu tokhon-i enable hobe jokhon input-er number
-  // save kora number theke alada hobe (barle ba komle).
+  // editStockSaved: the SAVED (real) bag count per group.
+  // The Save button is enabled only when the input number
+  // differs from the saved number (higher or lower).
   const [editStockSaved, setEditStockSaved] = useState({});
   const [editSaving, setEditSaving] = useState(false);
 
@@ -83,7 +83,7 @@ export default function AdminBloodBanksPage() {
     setEditForm((f) => ({ ...f, [field]: value }));
   }
 
-  // Email dile thik format-e kina dekho (khali thakle cholbe).
+  // If an email is given, check the format (empty is fine).
   function emailOk(email) {
     return !email || /@/.test(email);
   }
@@ -93,7 +93,7 @@ export default function AdminBloodBanksPage() {
     setError('');
     setMessage('');
     if (!emailOk(form.email)) {
-      setError('Email thik na.');
+      setError('Email is not valid.');
       return;
     }
     setSaving(true);
@@ -102,7 +102,7 @@ export default function AdminBloodBanksPage() {
         method: 'POST',
         body: { ...form, units: Number(form.units) },
       });
-      setMessage('Blood bank add hoyeche.');
+      setMessage('Blood bank added.');
       setForm(emptyForm);
       loadBanks();
     } catch (err) {
@@ -130,7 +130,7 @@ export default function AdminBloodBanksPage() {
     for (const g of BLOOD_GROUPS) stock[g] = 0;
     for (const s of bank.stock) stock[s.bloodGroup] = s.units;
     setEditStock(stock);
-    // Shurute input ar save kora man ek — tai shob Save button disable thakbe.
+    // At first the input and the saved value are equal — so all Save buttons stay disabled.
     setEditStockSaved({ ...stock });
   }
 
@@ -145,13 +145,13 @@ export default function AdminBloodBanksPage() {
     setError('');
     setMessage('');
     if (!emailOk(editForm.email)) {
-      setError('Email thik na.');
+      setError('Email is not valid.');
       return;
     }
     setEditSaving(true);
     try {
       await apiFetch('/bloodbanks/' + bankId, { method: 'PUT', body: editForm });
-      setMessage('Blood bank update hoyeche.');
+      setMessage('Blood bank updated.');
       loadBanks();
     } catch (err) {
       setError(err.message);
@@ -169,9 +169,9 @@ export default function AdminBloodBanksPage() {
         method: 'PUT',
         body: { bloodGroup: group, units: Number(editStock[group]) },
       });
-      setMessage(group + ' stock update hoyeche.');
-      // Save hoye geche — ekhon input ar save kora man abar ek,
-      // tai ei group-er Save button abar disable hoye jabe.
+      setMessage(group + ' stock updated.');
+      // Saved — now the input and the saved value are equal again,
+      // so this group's Save button becomes disabled again.
       setEditStockSaved((s) => ({ ...s, [group]: Number(editStock[group]) }));
       loadBanks();
     } catch (err) {
@@ -184,7 +184,7 @@ export default function AdminBloodBanksPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-gray-900">Blood Banks</h1>
-      <p className="text-gray-600 mt-1">Bank add koro, stock update koro. Sudhu admin.</p>
+      <p className="text-gray-600 mt-1">Add banks and update stock. Admin only.</p>
 
       {message && <p className="mt-4 text-sm text-green-700 bg-green-50 border border-green-200 rounded-md p-3">{message}</p>}
       {error && <p className="mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md p-3">{error}</p>}
@@ -244,7 +244,7 @@ export default function AdminBloodBanksPage() {
       <section className="mt-10">
         <h2 className="text-xl font-bold text-gray-900">All Blood Banks ({banks.length})</h2>
         {loading && <p className="mt-4 text-gray-600">Loading banks...</p>}
-        {!loading && banks.length === 0 && <p className="mt-4 text-gray-600">Kono bank add kora hoy nai ekhono.</p>}
+        {!loading && banks.length === 0 && <p className="mt-4 text-gray-600">No blood bank added yet.</p>}
         <div className="mt-4 space-y-4">
           {banks.map((b) => (
             <div key={b.bankId} className="bg-white border border-gray-200 rounded-lg p-5">
@@ -270,7 +270,7 @@ export default function AdminBloodBanksPage() {
 
               {/* Per-group bags */}
               <div className="mt-3 flex flex-wrap gap-2">
-                {b.stock.length === 0 && <span className="text-sm text-gray-500">Kono group-e bag nai ekhono.</span>}
+                {b.stock.length === 0 && <span className="text-sm text-gray-500">No bags in any group yet.</span>}
                 {b.stock.map((s) => (
                   <span key={s.bloodGroup} className="text-xs font-medium px-2 py-1 rounded-full bg-red-50 text-brand-700 border border-red-200">
                     {s.bloodGroup}: {s.units} bag{s.units === 1 ? '' : 's'}

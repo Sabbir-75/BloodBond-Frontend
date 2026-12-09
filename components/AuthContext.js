@@ -28,8 +28,8 @@ export function AuthProvider({ children }) {
     setUser(userData);
   }
 
-  // User-er info bodle gele (nam / chobi): localStorage + state - duitai update.
-  // Notun chobi / nam sathe sathe navbar-e dekhabe, abar login kora lagbe na.
+  // When the user's info changes (name / photo): update both localStorage + state.
+  // A new photo / name shows in the navbar right away, no re-login needed.
   function updateUser(newData) {
     setUser((prev) => {
       const merged = { ...(prev || {}), ...newData };

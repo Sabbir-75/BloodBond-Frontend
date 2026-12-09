@@ -45,7 +45,7 @@ export default function RequestPage() {
     setLoading(true);
     try {
       const data = await apiFetch('/requests', { method: 'POST', body: form });
-      setSuccess('Request pathano hoyeche. Request ID: ' + data.requestId + '. Admin approve korle janano hobe.');
+      setSuccess('Request sent. Request ID: ' + data.requestId + '. You will be notified once the admin approves it.');
       setForm({ bloodGroup: '', unitsNeeded: 1, urgency: 'Medium', division: '', district: '', upazila: '', hospitalName: '', neededByDate: '' });
     } catch (err) {
       setError(err.message);

@@ -1,10 +1,10 @@
-// BloodBond Frontend - My Profile page (Donor / Acceptor / Admin - shobai)
-// Shob role-er jonno: nijer info dekho + edit koro (nam, phone, address,
-// occupation, Division/District/Upazila), profile chobi bodlao,
-// ar password bodlao. Blood group + email bodlano jay NA:
-// blood group holo medical identity, email holo login identity.
-// Donor-er extra: blood group, last donation / next eligible date (90-day
-// rule), ar donation status (Yes / No / NotSure) update form.
+// BloodBond Frontend - My Profile page (Donor / Acceptor / Admin - everyone)
+// For all roles: view + edit your own info (name, phone, address,
+// occupation, Division/District/Upazila), change the profile photo,
+// and change the password. Blood group + email CANNOT be changed:
+// blood group is the medical identity, email is the login identity.
+// Donor extras: blood group, last donation / next eligible date (90-day
+// rule), and the donation status (Yes / No / NotSure) update form.
 
 'use client';
 
@@ -27,7 +27,7 @@ export default function ProfilePage() {
   const { user, ready, updateUser } = useAuth();
   const router = useRouter();
 
-  // Shob role-er common info (/api/profile/me) + Donor-er extra info (/api/donors/me).
+  // Common info for all roles (/api/profile/me) + donor extras (/api/donors/me).
   const [common, setCommon] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -39,7 +39,7 @@ export default function ProfilePage() {
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Edit My Profile form state (shob role-er jonno eki form).
+  // Edit My Profile form state (same form for all roles).
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState({
     fullName: '', phone: '', occupation: '', address: '',
@@ -101,7 +101,7 @@ export default function ProfilePage() {
         method: 'PUT',
         body: { availabilityStatus: status, lastDonationDate: lastDate || null },
       });
-      setMessage('Status update hoyeche.');
+      setMessage('Status updated.');
       loadAll();
     } catch (err) {
       setError(err.message);
@@ -131,7 +131,7 @@ export default function ProfilePage() {
     setEditForm((f) => ({ ...f, [field]: value }));
   }
 
-  // Save profile details (PUT /api/profile/me - shob role-er jonno eki).
+  // Save profile details (PUT /api/profile/me - same for all roles).
   async function handleEditSave(e) {
     e.preventDefault();
     setEditMessage('');
@@ -139,9 +139,9 @@ export default function ProfilePage() {
     setEditSaving(true);
     try {
       const data = await apiFetch('/profile/me', { method: 'PUT', body: editForm });
-      // Notun nam navbar-eo sathe sathe bodle jabe.
+      // A new name shows in the navbar right away too.
       if (data.user) updateUser(data.user);
-      setEditMessage('Profile update hoyeche.');
+      setEditMessage('Profile updated.');
       setEditing(false);
       loadAll();
     } catch (err) {
@@ -151,7 +151,7 @@ export default function ProfilePage() {
     }
   }
 
-  // Photo picker: file niye choto koro (max 512px JPEG), preview dekhao.
+  // Photo picker: take the file and resize it (max 512px JPEG), show a preview.
   async function handlePhotoPick(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -166,7 +166,7 @@ export default function ProfilePage() {
     e.target.value = '';
   }
 
-  // Notun chobi save koro.
+  // Save the new photo.
   async function handlePhotoSave() {
     if (!newPhoto) return;
     setPhotoError('');
@@ -174,11 +174,11 @@ export default function ProfilePage() {
     setPhotoSaving(true);
     try {
       await apiFetch('/profile/me/photo', { method: 'PUT', body: { photo: newPhoto } });
-      // Navbar-er avatar-eo sathe sathe notun chobi dekhabe.
+      // The navbar avatar shows the new photo right away too.
       updateUser({ profilePhoto: newPhoto });
       setCommon((c) => (c ? { ...c, profilePhoto: newPhoto } : c));
       setNewPhoto('');
-      setPhotoMessage('Profile photo update hoyeche.');
+      setPhotoMessage('Profile photo updated.');
     } catch (err) {
       setPhotoError(err.message);
     } finally {
@@ -190,17 +190,17 @@ export default function ProfilePage() {
     setPwForm((f) => ({ ...f, [field]: value }));
   }
 
-  // Password bodlano: purono password thik hole tobei bodlabe.
+  // Changing the password: only if the current password is correct.
   async function handlePasswordSave(e) {
     e.preventDefault();
     setPwMessage('');
     setPwError('');
     if (pwForm.new.length < 6) {
-      setPwError('Notun password kom pokkhe 6 okkhor hote hobe.');
+      setPwError('New password must be at least 6 characters.');
       return;
     }
     if (pwForm.new !== pwForm.confirm) {
-      setPwError('Notun password ar confirm password mile nai.');
+      setPwError('New password and confirm password do not match.');
       return;
     }
     setPwSaving(true);
@@ -336,15 +336,15 @@ export default function ProfilePage() {
         </form>
       )}
 
-      {/* Profile photo - gol preview + change + save */}
+      {/* Profile photo - round preview + change + save */}
       <div className="mt-6 bg-white border border-gray-200 rounded-lg p-6 space-y-4">
         <h2 className="text-lg font-bold text-gray-900">Profile Photo</h2>
         <div className="flex items-center gap-4">
           <Avatar photo={newPhoto || common?.profilePhoto} name={common?.fullName} className="w-24 h-24 text-3xl ring-2 ring-brand-500" />
           <div className="min-w-0">
             <p className="text-sm text-gray-600">
-              Gol chobi-te click kore phone / computer theke chobi nao.
-              Chobi-ta pathanor age choto kora hoy, jeno site fast thake.
+              Click the round photo to choose a picture from your phone or computer.
+              Your photo is resized before upload, so the site stays fast.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
@@ -385,15 +385,15 @@ export default function ProfilePage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
-            <input type="password" value={pwForm.current} onChange={(e) => setPw('current', e.target.value)} required className={inputClass} placeholder="Purono password" />
+            <input type="password" value={pwForm.current} onChange={(e) => setPw('current', e.target.value)} required className={inputClass} placeholder="Current password" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">New Password (min 6 characters)</label>
-            <input type="password" value={pwForm.new} onChange={(e) => setPw('new', e.target.value)} required minLength={6} className={inputClass} placeholder="Notun password" />
+            <input type="password" value={pwForm.new} onChange={(e) => setPw('new', e.target.value)} required minLength={6} className={inputClass} placeholder="New password" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
-            <input type="password" value={pwForm.confirm} onChange={(e) => setPw('confirm', e.target.value)} required minLength={6} className={inputClass} placeholder="Notun password abar dao" />
+            <input type="password" value={pwForm.confirm} onChange={(e) => setPw('confirm', e.target.value)} required minLength={6} className={inputClass} placeholder="Confirm new password" />
           </div>
         </div>
         {pwError && <p className="text-sm text-red-600">{pwError}</p>}
@@ -403,7 +403,7 @@ export default function ProfilePage() {
         </button>
       </form>
 
-      {/* Update status - shudhu Donor-er jonno */}
+      {/* Update status - donors only */}
       {isDonor && (
         <form onSubmit={handleSave} className="mt-6 bg-white border border-gray-200 rounded-lg p-6 space-y-4">
           <h2 className="text-lg font-bold text-gray-900">Update My Donation Status</h2>

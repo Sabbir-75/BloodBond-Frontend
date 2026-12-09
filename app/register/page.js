@@ -30,8 +30,8 @@ function RegisterForm() {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Profile photo (OPTIONAL) - gol preview-e click kore file nao.
-  // Chobi-ta pathanor age choto kora hoy (lib/photo.js, max 512px JPEG).
+  // Profile photo (OPTIONAL) - click the round preview to pick a file.
+  // The photo is resized before upload (lib/photo.js, max 512px JPEG).
   const [photo, setPhoto] = useState('');
   const [photoError, setPhotoError] = useState('');
   const photoInputRef = useRef(null);
@@ -46,7 +46,7 @@ function RegisterForm() {
     } catch (err) {
       setPhotoError(err.message);
     }
-    // Eki file abar choose kora jabe.
+    // The same file can be chosen again.
     e.target.value = '';
   }
 
@@ -59,14 +59,14 @@ function RegisterForm() {
     setError('');
     setSuccess('');
     if (form.role === 'Donor' && !form.bloodGroup) {
-      setError('Donor hole blood group lagbe.');
+      setError('Blood group is required for donors.');
       return;
     }
     setLoading(true);
     try {
-      // Photo na thakle undefined jay - backend tokhon chobi save kore na.
+      // Without a photo, undefined is sent - the backend then saves no photo.
       await apiFetch('/auth/register', { method: 'POST', body: { ...form, photo: photo || undefined } });
-      setSuccess('Register hoyeche! Admin approve korle login korte parba.');
+      setSuccess('Registered! You can log in once the admin approves your account.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -91,12 +91,12 @@ function RegisterForm() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-6 bg-white border border-gray-200 rounded-lg p-5 sm:p-6 space-y-4">
-          {/* Profile photo - gol preview, click korle file picker khulbe */}
+          {/* Profile photo - round preview, clicking it opens the file picker */}
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => photoInputRef.current && photoInputRef.current.click()}
-              aria-label="Profile photo choose koro"
+              aria-label="Choose a profile photo"
               className="shrink-0 rounded-full ring-2 ring-brand-500 ring-offset-2 ring-offset-white hover:ring-brand-600"
             >
               <Avatar photo={photo || null} name={form.fullName || '?'} className="w-20 h-20 text-2xl" />
@@ -104,8 +104,8 @@ function RegisterForm() {
             <div className="min-w-0">
               <p className="text-sm font-medium text-gray-700">Profile Photo (optional)</p>
               <p className="text-xs text-gray-500 mt-1">
-                Gol chobi-te click kore phone / computer theke chobi nao.
-                Chobi na dileo cholbe.
+                Click the round photo to choose a picture from your phone or computer.
+                You can skip the photo if you want.
               </p>
               {photo && (
                 <button type="button" onClick={() => setPhoto('')} className="mt-1 text-xs text-brand-600 font-medium">

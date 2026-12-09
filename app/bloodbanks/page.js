@@ -1,6 +1,6 @@
-// BloodBond Frontend - Blood Banks (login lagbe)
-// Kon bank-e kon group-er koy bag ache - group onujai alada kore.
-// Phone (tel:) / Email (mailto:) button diye bank-er sathe contact koro.
+// BloodBond Frontend - Blood Banks (login required)
+// Which bank has how many bags per group - split by group.
+// Contact a bank with the Phone (tel:) / Email (mailto:) buttons.
 
 'use client';
 
@@ -20,7 +20,7 @@ export default function BloodBanksPage() {
     if (ready && !user) router.replace('/login?next=/bloodbanks');
   }, [ready, user, router]);
 
-  // Load banks (login lagbe).
+  // Load banks (login required).
   useEffect(() => {
     if (!user) return;
     async function load() {
@@ -48,7 +48,7 @@ export default function BloodBanksPage() {
     );
   }
 
-  // Proti group-er jonno: je bank-e oi group-er bag ache.
+  // Per group: the banks that have bags for that group.
   function banksForGroup(group) {
     return banks.filter((b) => b.stock.some((s) => s.bloodGroup === group && s.units > 0));
   }
@@ -58,7 +58,7 @@ export default function BloodBanksPage() {
     return s ? s.units : 0;
   }
 
-  // Mot koyta bag ache - shob bank miliye (summary line-er jonno).
+  // Total bags - all banks combined (for the summary line).
   const totalBags = banks.reduce(
     (sum, b) => sum + b.stock.reduce((s2, x) => s2 + (x.units || 0), 0),
     0
@@ -68,7 +68,7 @@ export default function BloodBanksPage() {
     <div className="max-w-6xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-gray-900">Blood Banks</h1>
       <p className="text-gray-600 mt-1">
-        Kon bank-e kon group-er koy bag ache. Phone / Email button diye bank-er sathe contact koro.
+        See how many bags each bank has for every group. Contact a bank with the Phone / Email buttons.
       </p>
 
       {!loading && !error && (
@@ -90,7 +90,7 @@ export default function BloodBanksPage() {
               {group} Blood
             </h2>
             {groupBanks.length === 0 && (
-              <p className="mt-3 text-sm text-gray-500">Ei group-er kono bank-e bag nai ekhon.</p>
+              <p className="mt-3 text-sm text-gray-500">No bank has bags for this group right now.</p>
             )}
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {groupBanks.map((b) => {

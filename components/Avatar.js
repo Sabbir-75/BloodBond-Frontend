@@ -1,7 +1,7 @@
-// BloodBond Frontend - Avatar (gol profile photo)
-// Photo thakle chobi dekhabe, na thakle nam-er prothom okkhor (initials)
-// lal background-e. Navbar, My Profile, ar team card - shob jaygay eki.
-// className diye size bodlano jay: "w-10 h-10 text-sm" ba "w-24 h-24 text-3xl".
+// BloodBond Frontend - Avatar (round profile photo)
+// Shows the photo if set, otherwise the first letter of the name (initials)
+// on a red background. Same everywhere: Navbar, My Profile, and team cards.
+// Size can be changed with className: "w-10 h-10 text-sm" or "w-24 h-24 text-3xl".
 
 // "Md. Sabbir Hossain" -> "MS" ; "Rahim" -> "R"
 export function getInitials(name) {

@@ -1,7 +1,7 @@
 // BloodBond Frontend - Admin Dashboard (Admin login only)
 // Dashboard counts, pending users (approve), pending requests (approve + give from stock),
-// and blood stock (donation stock + blood bank stock miliye).
-// Stock update form ar nai - stock bodlay sudhu donation, issue, ar blood bank entry diye.
+// and blood stock (donation stock + blood bank stock combined).
+// No stock update form any more - stock changes only through donation, issue, and blood bank entries.
 
 'use client';
 
@@ -58,7 +58,7 @@ export default function AdminPage() {
     setMessage('');
     try {
       await apiFetch('/admin/users/' + id + '/approve', { method: 'PUT' });
-      setMessage('User approve hoyeche.');
+      setMessage('User approved.');
       loadAll();
     } catch (err) {
       setError(err.message);
@@ -69,7 +69,7 @@ export default function AdminPage() {
     setMessage('');
     try {
       await apiFetch('/requests/' + id + '/approve', { method: 'PUT' });
-      setMessage('Request approve hoyeche.');
+      setMessage('Request approved.');
       loadAll();
     } catch (err) {
       setError(err.message);
@@ -81,7 +81,7 @@ export default function AdminPage() {
     setError('');
     try {
       await apiFetch('/requests/' + id + '/fulfil-from-stock', { method: 'PUT' });
-      setMessage('Stock theke blood dewa hoyeche.');
+      setMessage('Blood issued from stock.');
       loadAll();
     } catch (err) {
       setError(err.message);
@@ -203,7 +203,7 @@ export default function AdminPage() {
           ))}
         </div>
         <p className="mt-3 text-sm text-gray-600">
-          Stock bodlate <Link href="/admin/bloodbanks" className="text-brand-600 font-medium">Manage Blood Banks</Link> page-e jao.
+          To change stock, go to the <Link href="/admin/bloodbanks" className="text-brand-600 font-medium">Manage Blood Banks</Link> page.
         </p>
       </section>
     </div>

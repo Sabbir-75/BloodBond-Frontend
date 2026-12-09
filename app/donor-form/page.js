@@ -38,7 +38,7 @@ export default function DonorFormPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10">
         <p className="text-gray-600">
-          Login page-e niye jawa hocche... <Link href="/login?next=/donor-form" className="text-brand-600 font-medium">Login</Link>
+          Taking you to the login page... <Link href="/login?next=/donor-form" className="text-brand-600 font-medium">Login</Link>
         </p>
       </div>
     );
@@ -60,7 +60,7 @@ export default function DonorFormPage() {
         method: 'POST',
         body: { ...form, role: 'Donor' },
       });
-      setSuccess('Thank you! Your donor application is sent. Admin approve korle tumi donor list-e asba, tarpor login korte parba.');
+      setSuccess('Thank you! Your donor application is sent. Once the admin approves it, you will appear in the donor list and can log in.');
     } catch (err) {
       setError(err.message);
     } finally {

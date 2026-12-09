@@ -116,14 +116,14 @@ export default function HomePage() {
         setStock(stockData);
         setDonors(donorData.slice(0, 6));
       } catch (err) {
-        setError('Backend-er sathe connect hocche na. Backend chalaccho to? (npm start)');
+        setError('Cannot connect to the backend. Is the backend running? (npm start)');
       } finally {
         setLoading(false);
       }
     }
     load();
-    // Team alada kore load - backend purono holeo home page cholbe,
-    // team section-ta tokhon lukiye thakbe.
+    // Team loads separately - even if the backend is old, the home page still works,
+    // and the team section then stays hidden.
     apiFetch('/team').then(setTeam).catch(() => { });
   }, []);
 
@@ -247,9 +247,9 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Meet Our Team - marquee. Member na thakle section-ta lukiye thake.
-          Card list-ta duibar bosano hoy, jeno loop-ta seamless hoy;
-          hover korle marquee theme jay. */}
+      {/* Our Team Members - marquee. The section stays hidden when there are no members.
+          The card list is rendered twice, so the loop is seamless;
+          hovering pauses the marquee. */}
       {team.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 py-12">
           <Reveal>

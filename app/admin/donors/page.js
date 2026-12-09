@@ -1,6 +1,6 @@
 // BloodBond Frontend - All Donors (Admin only)
-// Shob donor-er card: status + kobe theke blood dite parbe (next eligible date).
-// Sudhu admin dekhte pare - ekhane phone/email-o dekhano hoy.
+// Every donor's card: status + the date from which they can donate again (next eligible date).
+// Admin only - phone/email are shown here too.
 
 'use client';
 
@@ -90,7 +90,7 @@ export default function AdminDonorsPage() {
     <div className="max-w-6xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-gray-900">All Donors</h1>
       <p className="text-gray-600 mt-1">
-        Sudhu admin dekhte pare. Shob donor — available hok ba na hok.
+        Only admins can see this. All donors — available or not.
       </p>
 
       {/* Filters */}

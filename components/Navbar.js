@@ -1,10 +1,10 @@
 // BloodBond Frontend - top navigation bar (on every page)
 // Shows different links for guests, Donor, Acceptor and Admin.
 // "Available Blood" dropdown: Available Donors + Blood Banks.
-// Login kora user-er dan dike nam ar role lekha thake NA - ekta GOL
-// avatar button thake (chobi thakle chobi, na thakle nam-er initials).
-// Avatar-er upor hover korle (desktop) ba click korle (mobile/touch)
-// menu khule: nam + role, tarpor role onujai link (My Profile,
+// A logged-in user does NOT see name and role written on the right - one ROUND
+// avatar button instead (photo if set, otherwise name initials).
+// Hovering the avatar (desktop) or clicking it (mobile/touch)
+// opens the menu: name + role, then role-based links (My Profile,
 // Admin Dashboard, All Donors, Manage Banks, Team Members...), Logout.
 
 'use client';
@@ -36,7 +36,7 @@ export default function Navbar() {
   const dashActive =
     pathname === '/admin' || pathname === '/admin/donors' || pathname === '/admin/bloodbanks' ||
     pathname === '/admin/team';
-  // Avatar menu-ta active hobe jokhon tar kono link-er page khola thakbe.
+  // The avatar menu is active when one of its links' pages is open.
   const avatarActive = pathname === '/profile' || pathname === '/request' || dashActive;
 
   // Avatar menu-r link - role onujai alada.
@@ -65,7 +65,7 @@ export default function Navbar() {
   }, [pathname]);
 
   // Close the desktop dropdown on outside click or Escape.
-  // Escape drawer-tao bondho korbe.
+  // Escape also closes the drawer.
   useEffect(() => {
     function onDocClick(e) {
       const inNav = desktopNavRef.current && desktopNavRef.current.contains(e.target);
@@ -88,7 +88,7 @@ export default function Navbar() {
     };
   }, []);
 
-  // Drawer khola thakle pichoner page scroll hobe na.
+  // While the drawer is open, the page behind it does not scroll.
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : '';
     return () => {
@@ -154,7 +154,7 @@ export default function Navbar() {
         <div className="max-w-6xl mx-auto px-3 sm:px-4">
           <div className="flex items-center justify-between gap-2 h-16">
             <div className="flex items-center gap-1 shrink-0">
-              {/* Hamburger (mobile/tablet only) - left drawer khulbe */}
+              {/* Hamburger (mobile/tablet only) - opens the left drawer */}
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
@@ -232,7 +232,7 @@ export default function Navbar() {
                 </button>
                 {openMenu === 'avatar' && (
                   <div className="absolute right-0 top-full mt-1 w-64 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50">
-                    {/* Header: boro avatar + nam + role */}
+                    {/* Header: big avatar + name + role */}
                     <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
                       <Avatar photo={user.profilePhoto} name={user.fullName} className="w-12 h-12 text-lg" />
                       <div className="min-w-0">
@@ -262,7 +262,7 @@ export default function Navbar() {
       </div>
     </header>
 
-    {/* Dark overlay - click korle drawer bondho hobe (mobile/tablet only) */}
+    {/* Dark overlay - clicking it closes the drawer (mobile/tablet only) */}
     {drawerOpen && (
       <div
         className="fixed inset-0 bg-black/50 z-[55] lg:hidden"
@@ -271,7 +271,7 @@ export default function Navbar() {
       />
     )}
 
-    {/* Left slide-in drawer (mobile/tablet only) - baam dik theke ashe */}
+    {/* Left slide-in drawer (mobile/tablet only) - slides in from the left */}
     <div
       className={
         'fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-white shadow-xl z-[60] lg:hidden ' +
@@ -289,14 +289,14 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
-            aria-label="Menu bondho koro"
+            aria-label="Close menu"
             className="p-2 -mr-2 rounded-md text-gray-700 hover:bg-brand-100"
           >
             <MdClose size={24} />
           </button>
         </div>
 
-        {/* Menu items - beshi hole scroll hobe */}
+        {/* Menu items - scrolls if there are too many */}
         <nav className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-1">
           <Link href="/" onClick={() => setDrawerOpen(false)} className={linkClass('/')}>Home</Link>
 

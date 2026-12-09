@@ -1,6 +1,6 @@
 // BloodBond Frontend - Team Members (Admin only)
-// Home page-er "Meet Our Team" section-er member add / edit / delete koro.
-// Sudhu admin. Chobi phone / computer theke neoa jay (gol preview).
+// Add / edit / delete members of the home page's "Our Team Members" section.
+// Admin only. Photos can be picked from phone / computer (round preview).
 
 'use client';
 
@@ -27,7 +27,7 @@ export default function AdminTeamPage() {
   const [saving, setSaving] = useState(false);
   const [photoError, setPhotoError] = useState('');
 
-  // Edit state: kon member edit hocche.
+  // Edit state: which member is being edited.
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(emptyForm);
   const [editPhotoError, setEditPhotoError] = useState('');
@@ -83,7 +83,7 @@ export default function AdminTeamPage() {
     setEditForm((f) => ({ ...f, [field]: value }));
   }
 
-  // Photo picker: file niye choto koro (max 512px JPEG).
+  // Photo picker: take the file and resize it (max 512px JPEG).
   async function handlePhotoPick(e, isEdit) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -113,7 +113,7 @@ export default function AdminTeamPage() {
         method: 'POST',
         body: { ...form, sortOrder: Number(form.sortOrder) || 0 },
       });
-      setMessage('Team member add hoyeche.');
+      setMessage('Team member added.');
       setForm(emptyForm);
       loadMembers();
     } catch (err) {
@@ -154,7 +154,7 @@ export default function AdminTeamPage() {
         method: 'PUT',
         body: { ...editForm, sortOrder: Number(editForm.sortOrder) || 0 },
       });
-      setMessage('Team member update hoyeche.');
+      setMessage('Team member updated.');
       setEditingId(null);
       loadMembers();
     } catch (err) {
@@ -165,12 +165,12 @@ export default function AdminTeamPage() {
   }
 
   async function deleteMember(memberId, fullName) {
-    if (!window.confirm(fullName + '-ke team theke delete korba?')) return;
+    if (!window.confirm('Delete ' + fullName + ' from the team?')) return;
     setError('');
     setMessage('');
     try {
       await apiFetch('/team/' + memberId, { method: 'DELETE' });
-      setMessage('Team member delete hoyeche.');
+      setMessage('Team member deleted.');
       loadMembers();
     } catch (err) {
       setError(err.message);
@@ -180,7 +180,7 @@ export default function AdminTeamPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-gray-900">Team Members</h1>
-      <p className="text-gray-600 mt-1">Home page-er &quot;Meet Our Team&quot; section-e je 4 jon dekhabe, tader ekhane add koro. Sudhu admin.</p>
+      <p className="text-gray-600 mt-1">Add here the 4 members shown in the home page's &quot;Our Team Members&quot; section. Admin only.</p>
 
       {message && <p className="mt-4 text-sm text-green-700 bg-green-50 border border-green-200 rounded-md p-3">{message}</p>}
       {error && <p className="mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md p-3">{error}</p>}
@@ -189,12 +189,12 @@ export default function AdminTeamPage() {
       <form onSubmit={handleAdd} className="mt-6 bg-white border border-gray-200 rounded-lg p-6 space-y-4">
         <h2 className="text-xl font-bold text-gray-900">Add Team Member</h2>
 
-        {/* Photo picker - gol preview, click korle file picker khulbe */}
+        {/* Photo picker - round preview, clicking it opens the file picker */}
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => photoInputRef.current && photoInputRef.current.click()}
-            aria-label="Member-er photo choose koro"
+            aria-label="Choose the member's photo"
             className="shrink-0 rounded-full ring-2 ring-brand-500 ring-offset-2 ring-offset-white hover:ring-brand-600"
           >
             <Avatar photo={form.photo || null} name={form.fullName || '?'} className="w-20 h-20 text-2xl" />
@@ -202,7 +202,7 @@ export default function AdminTeamPage() {
           <div className="min-w-0">
             <p className="text-sm font-medium text-gray-700">Photo (optional)</p>
             <p className="text-xs text-gray-500 mt-1">
-              Gol chobi-te click kore phone / computer theke chobi nao.
+              Click the round photo to choose a picture from your phone or computer.
             </p>
             {form.photo && (
               <button type="button" onClick={() => set('photo', '')} className="mt-1 text-xs text-brand-600 font-medium">
@@ -225,14 +225,14 @@ export default function AdminTeamPage() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">University</label>
-            <input value={form.university} onChange={(e) => set('university', e.target.value)} className={inputClass} placeholder="Kon university te pore" />
+            <input value={form.university} onChange={(e) => set('university', e.target.value)} className={inputClass} placeholder="University name" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <input value={form.department} onChange={(e) => set('department', e.target.value)} className={inputClass} placeholder="Kon department" />
+            <input value={form.department} onChange={(e) => set('department', e.target.value)} className={inputClass} placeholder="Department name" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Sort Order (choto number age asbe)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Sort Order (smaller numbers appear first)</label>
             <input type="number" value={form.sortOrder} onChange={(e) => set('sortOrder', e.target.value)} className={inputClass} />
           </div>
         </div>
@@ -246,7 +246,7 @@ export default function AdminTeamPage() {
       <section className="mt-10">
         <h2 className="text-xl font-bold text-gray-900">All Team Members ({members.length})</h2>
         {loading && <p className="mt-4 text-gray-600">Loading members...</p>}
-        {!loading && members.length === 0 && <p className="mt-4 text-gray-600">Kono team member add kora hoy nai ekhono.</p>}
+        {!loading && members.length === 0 && <p className="mt-4 text-gray-600">No team member added yet.</p>}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {members.map((m) => (
             <div key={m.memberId} className="bg-white border border-gray-200 rounded-lg p-5">
@@ -282,7 +282,7 @@ export default function AdminTeamPage() {
                     <button
                       type="button"
                       onClick={() => editPhotoInputRef.current && editPhotoInputRef.current.click()}
-                      aria-label="Member-er photo choose koro"
+                      aria-label="Choose the member's photo"
                       className="shrink-0 rounded-full ring-2 ring-brand-500 ring-offset-2 ring-offset-white hover:ring-brand-600"
                     >
                       <Avatar photo={editForm.photo || null} name={editForm.fullName || '?'} className="w-16 h-16 text-xl" />
