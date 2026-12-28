@@ -30,14 +30,17 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={poppins.variable}>
       <body>
-        {/* Subtle blood-themed background (fixed, behind all content) */}
+        {/* Animated network particle background (fixed canvas, z-0,
+            pointer-events none) - content wrapper sits above it. */}
         <BackgroundAnimation />
-        <AuthProvider>
-          <SmoothScroll />
-          <Navbar />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
-        </AuthProvider>
+        <div className="relative z-10">
+          <AuthProvider>
+            <SmoothScroll />
+            <Navbar />
+            <main className="min-h-screen">{children}</main>
+            <Footer />
+          </AuthProvider>
+        </div>
       </body>
     </html>
   );

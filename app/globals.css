@@ -138,84 +138,13 @@ a:not(.keep-hover):hover {
   }
 }
 
-/* ---- Background animation (components/BackgroundAnimation.js) ----
-   A fixed layer behind everything: soft red orbs drifting slowly +
-   small blood cells floating up. Very light red, low opacity - the
-   content on top stays 100% clear. Never blocks clicks, never scrolls. */
-.bg-animation {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Large soft orbs: radial gradient fading to transparent + blur,
-   drifting with transform only (cheap for the GPU). */
-.bg-orb {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(220, 38, 38, 0.07) 0%, rgba(220, 38, 38, 0) 70%);
-  filter: blur(40px);
-  will-change: transform;
-}
-.bg-orb-1 {
-  width: 560px;
-  height: 560px;
-  top: -180px;
-  left: -140px;
-  animation: bgOrbDrift 34s ease-in-out infinite alternate;
-}
-.bg-orb-2 {
-  width: 480px;
-  height: 480px;
-  top: 32%;
-  right: -180px;
-  background: radial-gradient(circle, rgba(220, 38, 38, 0.06) 0%, rgba(220, 38, 38, 0) 70%);
-  animation: bgOrbDrift 40s ease-in-out infinite alternate-reverse;
-}
-.bg-orb-3 {
-  width: 420px;
-  height: 420px;
-  bottom: -160px;
-  left: 22%;
-  background: radial-gradient(circle, rgba(220, 38, 38, 0.05) 0%, rgba(220, 38, 38, 0) 70%);
-  animation: bgOrbDrift 28s ease-in-out infinite alternate;
-}
-@keyframes bgOrbDrift {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(70px, 50px) scale(1.12); }
-}
-
-/* Small blood cells: start just below the screen, float up past the
-   top with a gentle sideways sway, then loop. Size, position, speed
-   and delay are set inline per cell in the component. */
-.bg-cell {
-  position: absolute;
-  bottom: -40px;
-  border-radius: 50%;
-  animation-name: bgCellFloat;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-@keyframes bgCellFloat {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(14px, -28vh); }
-  50% { transform: translate(-12px, -56vh); }
-  75% { transform: translate(10px, -84vh); }
-  100% { transform: translate(0, -114vh); }
-}
-
 /* If the user prefers less motion, turn animations off. */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-float,
   .animate-pulse-ring,
   .animate-hero-zoom,
-  .team-marquee-track,
-  .bg-orb,
-  .bg-cell {
+  .team-marquee-track {
     animation: none;
   }
   .reveal {
