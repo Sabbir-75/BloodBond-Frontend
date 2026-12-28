@@ -1,9 +1,11 @@
 // BloodBond Frontend - Contact Us page
-// Simple form: shows a success message after submit (no server email is claimed).
+// The form saves the message to the database (POST /api/contact);
+// the Admin reads it from Admin -> Messages.
 
 'use client';
 
 import { useState } from 'react';
+import { apiFetch } from '@/lib/api';
 
 export default function ContactPage() {
   const [name, setName] = useState('');
@@ -11,15 +13,27 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!name || !email || !message) {
+    if (!name.trim() || !email.trim() || !message.trim()) {
       setError('Name, email and message — all are required.');
       return;
     }
     setError('');
-    setSent(true);
+    setLoading(true);
+    try {
+      await apiFetch('/contact', {
+        method: 'POST',
+        body: { fullName: name, email, message },
+      });
+      setSent(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   const inputClass =
@@ -36,8 +50,9 @@ export default function ContactPage() {
         <div className="mt-6 bg-green-50 border border-green-200 text-green-800 rounded-md p-5">
           <p className="font-bold">Thank you, {name}!</p>
           <p className="mt-1 text-sm">
-            Your message has been noted. For urgent blood needs, please search
-            donors directly from the Available Donors page.
+            Your message has been received. We will reply to your email soon.
+            For urgent blood needs, please search donors directly from the
+            Available Donors page.
           </p>
         </div>
       ) : (
@@ -55,8 +70,8 @@ export default function ContactPage() {
             <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} className={inputClass} placeholder="Write your message here..." />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
-          <button type="submit" className="w-full px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600">
-            Send Message
+          <button type="submit" disabled={loading} className="w-full px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600 disabled:opacity-50">
+            {loading ? 'Sending...' : 'Send Message'}
           </button>
         </form>
       )}

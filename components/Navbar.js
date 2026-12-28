@@ -36,7 +36,7 @@ export default function Navbar() {
   const bloodActive = pathname === '/donors' || pathname === '/bloodbanks';
   const dashActive =
     pathname === '/admin' || pathname === '/admin/donors' || pathname === '/admin/bloodbanks' ||
-    pathname === '/admin/team' || pathname === '/admin/events';
+    pathname === '/admin/team' || pathname === '/admin/events' || pathname === '/admin/messages';
   // The avatar menu is active when one of its links' pages is open.
   const avatarActive = pathname === '/profile' || pathname === '/request' || dashActive;
 
@@ -58,6 +58,7 @@ export default function Navbar() {
       { href: '/admin/bloodbanks', label: 'Manage Banks' },
       { href: '/admin/team', label: 'Team Members' },
       { href: '/admin/events', label: 'Manage Events' },
+      { href: '/admin/messages', label: 'Messages' },
     ] : [];
 
   // Close menus when the route changes (after navigating to a child).
