@@ -6,8 +6,10 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { MdBloodtype, MdLocationOn, MdEvent } from 'react-icons/md';
 import { apiFetch, BLOOD_GROUPS } from '@/lib/api';
 import { useAuth } from '@/components/AuthContext';
+import { getInitials } from '@/components/Avatar';
 
 const selectClass =
   'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500';
@@ -17,6 +19,12 @@ function statusBadge(status) {
   if (status === 'Yes') return 'bg-green-100 text-green-800';
   if (status === 'NotSure') return 'bg-amber-100 text-amber-800';
   return 'bg-gray-200 text-gray-700';
+}
+
+function statusDot(status) {
+  if (status === 'Yes') return 'bg-green-600';
+  if (status === 'NotSure') return 'bg-amber-600';
+  return 'bg-gray-500';
 }
 
 function statusText(status) {
@@ -121,32 +129,65 @@ export default function AdminDonorsPage() {
       {!loading && !error && <p className="mt-8 text-gray-600">{filtered.length} donor(s).</p>}
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((d) => (
-          <div key={d.DonorID} className="bg-white border border-gray-200 rounded-lg shadow-sm p-5 flex flex-col card-lift">
-            <div className="flex items-start justify-between">
-              <span className="w-16 h-16 rounded-full bg-brand-500 text-white flex items-center justify-center text-2xl font-bold">
+          <div key={d.DonorID} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 flex flex-col card-lift">
+            {/* Top row: photo + name/occupation/status, blood pill top right */}
+            <div className="flex items-start gap-3">
+              {d.ProfilePhoto ? (
+                <img
+                  src={d.ProfilePhoto}
+                  alt={d.FullName}
+                  className="w-14 h-14 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <span className="w-14 h-14 shrink-0 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-lg font-bold select-none">
+                  {getInitials(d.FullName)}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-bold text-gray-900 break-words leading-tight">{d.FullName}</h3>
+                <p className="text-sm text-gray-600">{d.Occupation || '-'}</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <span className={'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ' + statusBadge(d.AvailabilityStatus)}>
+                    <span className={'w-1.5 h-1.5 rounded-full ' + statusDot(d.AvailabilityStatus)} />
+                    {statusText(d.AvailabilityStatus)}
+                  </span>
+                  {d.UserStatus === 'Pending' && (
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                      Pending approval
+                    </span>
+                  )}
+                </div>
+              </div>
+              {/* Blood group pill: droplet icon + group */}
+              <span className="shrink-0 inline-flex items-center gap-1 bg-brand-500 text-white font-bold rounded-full px-3 py-1.5">
+                <MdBloodtype className="text-lg" aria-hidden="true" />
                 {d.BloodGroup}
               </span>
-              <div className="flex flex-col items-end gap-1">
-                <span className={'text-xs font-medium px-2 py-1 rounded-full ' + statusBadge(d.AvailabilityStatus)}>
-                  {statusText(d.AvailabilityStatus)}
-                </span>
-                {d.UserStatus === 'Pending' && (
-                  <span className="text-xs font-medium px-2 py-1 rounded-full bg-amber-100 text-amber-800">
-                    Pending approval
-                  </span>
-                )}
+            </div>
+
+            {/* Location */}
+            <div className="mt-4 flex gap-2">
+              <MdLocationOn className="text-gray-500 text-lg mt-0.5 shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-xs text-gray-500">Location</p>
+                <p className="text-sm font-medium text-gray-900 break-words">
+                  {d.Upazila ? d.Upazila + ', ' : ''}{d.District}, {d.Division}
+                </p>
               </div>
             </div>
 
-            <h3 className="mt-4 text-lg font-bold text-gray-900">{d.FullName}</h3>
-            <p className="text-sm text-gray-600">{d.Occupation || '-'}</p>
-            <p className="text-sm text-gray-600 mt-1">
-              {d.Upazila ? d.Upazila + ', ' : ''}{d.District}, {d.Division}
-            </p>
-            <p className="text-sm text-gray-600 mt-1">
-              Next eligible: {d.IsEligible ? 'Available now' : 'Available from ' + formatDate(d.NextEligibleDate)}
-            </p>
-            <p className="text-sm text-gray-600 mt-1">Phone: {d.Phone || '-'}</p>
+            {/* Next eligible */}
+            <div className="mt-3 flex gap-2">
+              <MdEvent className="text-gray-500 text-lg mt-0.5 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="text-xs text-gray-500">Next eligible</p>
+                <p className="text-sm font-medium text-gray-900">
+                  {d.IsEligible ? 'Available now' : 'Available from ' + formatDate(d.NextEligibleDate)}
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-600 mt-3">Phone: {d.Phone || '-'}</p>
             <p className="text-sm text-gray-600 break-words">Email: {d.Email || '-'}</p>
           </div>
         ))}
