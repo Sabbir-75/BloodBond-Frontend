@@ -5,7 +5,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { clearToken, getSavedUser, getToken, saveToken } from '@/lib/api';
+import { clearToken, getSavedUser, getToken, saveToken, saveUser, updateSavedUser } from '@/lib/api';
 
 const AuthContext = createContext(null);
 
@@ -22,18 +22,20 @@ export function AuthProvider({ children }) {
   }, []);
 
   // Called after a successful login: save token + user, update state.
-  function login(token, userData) {
-    saveToken(token);
-    localStorage.setItem('bloodbond_user', JSON.stringify(userData));
+  // remember=false ("Keep me signed in" unchecked) keeps the login only
+  // for this browser tab (sessionStorage).
+  function login(token, userData, remember = true) {
+    saveToken(token, remember);
+    saveUser(userData, remember);
     setUser(userData);
   }
 
-  // When the user's info changes (name / photo): update both localStorage + state.
+  // When the user's info changes (name / photo): update saved copy + state.
   // A new photo / name shows in the navbar right away, no re-login needed.
   function updateUser(newData) {
     setUser((prev) => {
       const merged = { ...(prev || {}), ...newData };
-      localStorage.setItem('bloodbond_user', JSON.stringify(merged));
+      updateSavedUser(merged);
       return merged;
     });
   }

@@ -1,19 +1,19 @@
 // BloodBond Frontend - Login page
 // Email + password -> backend gives a JWT token. Then redirect by role:
 // Admin -> /admin, Donor -> /profile, Acceptor -> /request.
-// Split layout: left branding panel (logo + heartbeat animation),
-// right clean form card. No demo login box (unprofessional).
+// Design: form card on the left, Lottie lock animation on the right,
+// brand red instead of the reference design's green.
 
 'use client';
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { MdMailOutline, MdVisibility, MdVisibilityOff } from 'react-icons/md';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/components/AuthContext';
-import Logo from '@/components/Logo';
-import LottiePlayer from '@/components/LottiePlayer';
-import heartbeatData from '@/public/lottie/heartbeat.json';
+import AuthShell, { authInputClass } from '@/components/AuthShell';
+import loginLockData from '@/public/lottie/login-lock.json';
 
 // Only a same-site path is a safe place to send the user after login.
 function safeNext(value) {
@@ -28,7 +28,10 @@ function LoginForm() {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
@@ -40,7 +43,8 @@ function LoginForm() {
         method: 'POST',
         body: { email, password },
       });
-      login(data.token, data.user);
+      // keepSignedIn=false: login lasts only for this browser tab.
+      login(data.token, data.user, keepSignedIn);
       // If the user came here to reach another page, send them back there.
       if (next) {
         router.push(next);
@@ -57,73 +61,105 @@ function LoginForm() {
     }
   }
 
-  const inputClass =
-    'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500';
-
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
-      <div className="grid md:grid-cols-2 gap-0 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm animate-fade-up">
-        {/* Left: branding panel (hidden on small screens).
-            Light red background (brand-100) so the logo stays fully visible —
-            on the old dark-red panel the red "Bond" word blended into the bg. */}
-        <div className="hidden md:flex flex-col justify-between bg-gradient-to-b from-brand-100 to-red-50 p-10">
-          <div>
-            <Logo />
-            <h2 className="mt-10 text-3xl font-bold leading-snug text-gray-900">
-              Donate Blood,<br />Keep the World Beating
-            </h2>
-            <p className="mt-3 text-gray-700">
-              One bag of blood can save up to three lives.
-              Login to find donors, request blood, or manage the system.
-            </p>
-          </div>
-          <div className="mt-8 bg-white/80 rounded-lg p-4">
-            <LottiePlayer animationData={heartbeatData} className="w-full max-w-[280px] mx-auto" />
-            <p className="text-center text-sm text-brand-700 font-medium">Every heartbeat matters.</p>
+    <AuthShell
+      title="Welcome back"
+      lottieData={loginLockData}
+      lottieCaption="Every heartbeat matters."
+      footer={
+        <>
+          <p className="mt-5 text-center text-sm text-gray-600">
+            Don&apos;t have an account?{' '}
+            <Link href={next ? '/register?next=' + encodeURIComponent(next) : '/register'} className="text-gray-900 font-bold hover:text-brand-600">
+              Sign up for free
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-xs text-gray-500">
+            New accounts stay Pending until the Admin approves them.{' '}
+            <Link href="/donor-form" className="text-brand-600 font-medium">Become a donor</Link>
+          </p>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-800 mb-1">Email</label>
+          <div className="relative">
+            <MdMailOutline className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg" aria-hidden="true" />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className={authInputClass}
+              placeholder="name@example.com"
+            />
           </div>
         </div>
-
-        {/* Right: login form */}
-        <div className="p-6 sm:p-8 md:p-10">
-          <h1 className="text-3xl font-bold text-gray-900">Welcome back</h1>
-          <p className="text-gray-600 mt-1">
-            Login to see donor contacts, request blood, or manage the system.
-          </p>
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className={inputClass} placeholder="you@example.com" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className={inputClass} placeholder="Your password" />
-            </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <button type="submit" disabled={loading} className="w-full px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600 disabled:opacity-50">
-              {loading ? 'Logging in...' : 'Login'}
+        <div>
+          <label className="block text-sm font-medium text-gray-800 mb-1">Password</label>
+          <div className="relative">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+              placeholder="Enter your password"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-600"
+            >
+              {showPassword ? <MdVisibilityOff className="text-lg" /> : <MdVisibility className="text-lg" />}
             </button>
-          </form>
-
-          <p className="mt-4 text-center text-sm text-gray-600">
-            No account?{' '}
-            <Link href={next ? '/register?next=' + encodeURIComponent(next) : '/register'} className="text-brand-600 font-medium">Register here</Link>
-            {' '}or{' '}
-            <Link href="/donor-form" className="text-brand-600 font-medium">become a donor</Link>.
-          </p>
-          <p className="mt-4 text-center text-xs text-gray-500">
-            New accounts stay Pending until the Admin approves them.
-          </p>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <div className="flex items-center justify-between">
+          <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={keepSignedIn}
+              onChange={(e) => setKeepSignedIn(e.target.checked)}
+              className="w-4 h-4 accent-brand-500"
+            />
+            Keep me signed in
+          </label>
+          <button
+            type="button"
+            onClick={() => setNotice('Password reset is not available yet. Please contact the admin.')}
+            className="text-sm font-medium text-brand-600 hover:text-brand-700"
+          >
+            Reset password
+          </button>
+        </div>
+
+        {notice && (
+          <p className="text-sm text-brand-700 bg-brand-50 border border-brand-100 rounded-lg px-3 py-2 text-center">
+            {notice}
+          </p>
+        )}
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full px-4 py-3 font-bold text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50"
+        >
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+      </form>
+    </AuthShell>
   );
 }
 
 // useSearchParams needs a Suspense boundary, or the build fails on prerender.
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="max-w-5xl mx-auto px-4 py-10"><p className="text-gray-600">Loading...</p></div>}>
+    <Suspense fallback={<div className="max-w-6xl mx-auto px-4 py-10"><p className="text-gray-600">Loading...</p></div>}>
       <LoginForm />
     </Suspense>
   );

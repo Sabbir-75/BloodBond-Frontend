@@ -4,7 +4,6 @@ import './globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import SmoothScroll from '@/components/SmoothScroll';
-import BackgroundAnimation from '@/components/BackgroundAnimation';
 import { AuthProvider } from '@/components/AuthContext';
 import { FAVICON_DATA_URI } from '@/lib/logoData';
 import { Poppins } from 'next/font/google';
@@ -30,17 +29,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={poppins.variable}>
       <body>
-        {/* Animated network particle background (fixed canvas, z-0,
-            pointer-events none) - content wrapper sits above it. */}
-        <BackgroundAnimation />
-        <div className="relative z-10">
-          <AuthProvider>
-            <SmoothScroll />
-            <Navbar />
-            <main className="min-h-screen">{children}</main>
-            <Footer />
-          </AuthProvider>
-        </div>
+        {/* Plain white background (no animated background layer). */}
+        <AuthProvider>
+          <SmoothScroll />
+          <Navbar />
+          <main className="min-h-screen">{children}</main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );
