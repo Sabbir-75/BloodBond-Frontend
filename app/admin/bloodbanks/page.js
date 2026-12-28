@@ -112,7 +112,7 @@ export default function AdminBloodBanksPage() {
     }
   }
 
-  // Edit kholo: form-e bank-er info + ekhonkar bag count boshao.
+  // Open the edit form: fill in the bank's info and current bag counts.
   function startEdit(bank) {
     setError('');
     setMessage('');

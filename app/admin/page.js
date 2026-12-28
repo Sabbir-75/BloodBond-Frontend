@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/components/AuthContext';
+import Avatar from '@/components/Avatar';
 
 export default function AdminPage() {
   const { user, ready } = useAuth();
@@ -115,6 +116,9 @@ export default function AdminPage() {
         <Link href="/admin/team" className="keep-hover px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600">
           Team Members
         </Link>
+        <Link href="/admin/events" className="keep-hover px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600">
+          Manage Events
+        </Link>
       </div>
 
       {message && <p className="mt-4 text-sm text-green-700 bg-green-50 border border-green-200 rounded-md p-3">{message}</p>}
@@ -140,17 +144,34 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Pending users */}
+      {/* Pending users - check the photo + NID and call the phone
+          number to verify the applicant before approving. */}
       <section className="mt-10">
         <h2 className="text-xl font-bold text-gray-900">Users Waiting for Approval ({pendingUsers.length})</h2>
+        <p className="mt-1 text-sm text-gray-600">
+          Before approving, check the applicant&apos;s photo and NID number, and call the phone number to confirm.
+        </p>
         {pendingUsers.length === 0 && <p className="mt-2 text-gray-600">No pending users.</p>}
         <div className="mt-4 space-y-3">
           {pendingUsers.map((u) => (
             <div key={u.UserID} className="bg-white border border-gray-200 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-bold text-gray-900 break-words">{u.FullName} <span className="text-sm font-medium text-brand-600">({u.Role})</span></p>
-                <p className="text-sm text-gray-600 break-words">{u.Email} • {u.Phone || '-'} • {u.Occupation || ''}</p>
-                <p className="text-sm text-gray-600 break-words">{u.Upazila ? u.Upazila + ', ' : ''}{u.District}, {u.Division}</p>
+              <div className="flex items-center gap-3 min-w-0">
+                <Avatar photo={u.ProfilePhoto} name={u.FullName} className="w-12 h-12 text-base ring-2 ring-brand-500" />
+                <div className="min-w-0">
+                  <p className="font-bold text-gray-900 break-words">{u.FullName} <span className="text-sm font-medium text-brand-600">({u.Role})</span></p>
+                  <p className="text-sm text-gray-600 break-words">
+                    {u.Email} •{' '}
+                    {u.Phone ? (
+                      <a href={'tel:' + u.Phone} className="text-brand-600 font-medium">{u.Phone}</a>
+                    ) : (
+                      '-'
+                    )}
+                    {' '}• {u.Occupation || ''}
+                  </p>
+                  <p className="text-sm text-gray-600 break-words">
+                    NID: {u.NIDNumber || 'not given'} • {u.Upazila ? u.Upazila + ', ' : ''}{u.District}, {u.Division}
+                  </p>
+                </div>
               </div>
               <button onClick={() => approveUser(u.UserID)} className="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600">
                 Approve
@@ -186,7 +207,7 @@ export default function AdminPage() {
         </div>
       </section>
 
-      {/* Stock - mot stock: donation stock + blood bank stock */}
+      {/* Stock - total stock: donation stock + blood bank stock */}
       <section className="mt-10">
         <h2 className="text-xl font-bold text-gray-900">Blood Stock</h2>
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">

@@ -1,6 +1,6 @@
 // BloodBond Frontend - Home page
 // Hero, stats, Blood Stock, Our Services, Available Donors preview,
-// How It Works, About, Testimonials, Blood Drives, FAQ, CTA banner, Footer.
+// How It Works, About, Testimonials, Upcoming Events, FAQ, CTA banner, Footer.
 
 'use client';
 
@@ -14,7 +14,7 @@ import DonorCard from '@/components/DonorCard';
 import Reveal from '@/components/Reveal';
 import StatCounter from '@/components/StatCounter';
 import LottiePlayer from '@/components/LottiePlayer';
-import { TESTIMONIALS, DRIVES, FAQS } from '@/lib/content';
+import { TESTIMONIALS, FAQS } from '@/lib/content';
 import heartMedicalData from '@/public/lottie/heart-medical.json';
 import bloodDropData from '@/public/lottie/blood-drop.json';
 import { MdAddLocation, MdOutlineMoreTime } from 'react-icons/md';
@@ -33,6 +33,18 @@ const STATS = [
   { value: 90, suffix: '', label: 'Day Safe Gap', note: 'Wait 90 days between donations' },
   { value: 3, suffix: '', label: 'Lives Saved', note: 'One donation can save up to 3 lives' },
 ];
+
+// Format an event date like '9 January 2027'.
+// The API sends 'YYYY-MM-DD'; UTC formatting stops the day shifting
+// because of the viewer's time zone.
+function formatEventDate(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (isNaN(d)) return value;
+  return d.toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+}
 
 function TeamCard({ member }) {
   const details = [
@@ -96,6 +108,7 @@ export default function HomePage() {
   const [stock, setStock] = useState([]);
   const [donors, setDonors] = useState([]);
   const [team, setTeam] = useState([]);
+  const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
@@ -125,6 +138,9 @@ export default function HomePage() {
     // Team loads separately - even if the backend is old, the home page still works,
     // and the team section then stays hidden.
     apiFetch('/team').then(setTeam).catch(() => { });
+    // Events load the same way: admin-managed (GET /api/events). If the
+    // fetch fails or there are no events, the section stays hidden.
+    apiFetch('/events').then(setEvents).catch(() => { });
   }, []);
 
   const totalUnits = stock.reduce((sum, s) => sum + (s.UnitsAvailable || 0), 0);
@@ -457,30 +473,37 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Upcoming blood drives */}
-      <section className="max-w-6xl mx-auto px-4 py-12">
-        <Reveal>
-          <p className="text-sm font-bold text-brand-600">Upcoming Events &amp; Drives</p>
-          <h2 className="mt-1 text-2xl font-bold text-gray-900">Don&apos;t Miss Out! Upcoming Blood Donation Events</h2>
-        </Reveal>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {DRIVES.map((d, i) => (
-            <Reveal key={d.title} delay={i * 100}>
-              <div className="bg-white border border-gray-200 rounded-lg p-6 h-full card-lift">
-                <div>
-                  <p className="text-sm font-bold text-brand-600">{d.date}</p>
-                  <h3 className="mt-2 text-lg font-bold text-gray-900">{d.title}</h3>
-                  <p className="mt-2 text-sm text-gray-600 flex justify-start items-center gap-3 ml-0.5"><MdOutlineMoreTime size={20} fill='red' /> {d.time}</p>
-                  <p className="mt-1.5 text-sm text-gray-600 flex justify-start items-center gap-3"><MdAddLocation size={22} fill='red' /> {d.venue}</p>
+      {/* Upcoming Events & Drives - admin-managed (GET /api/events).
+          Hidden when there are no events or the fetch failed. */}
+      {events.length > 0 && (
+        <section className="max-w-6xl mx-auto px-4 py-12">
+          <Reveal>
+            <p className="text-sm font-bold text-brand-600">Upcoming Events &amp; Drives</p>
+            <h2 className="mt-1 text-2xl font-bold text-gray-900">Don&apos;t Miss Out! Upcoming Blood Donation Events</h2>
+          </Reveal>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {events.map((ev, i) => (
+              <Reveal key={ev.eventId} delay={i * 100}>
+                <div className="bg-white border border-gray-200 rounded-lg p-6 h-full card-lift">
+                  <div>
+                    <p className="text-sm font-bold text-brand-600">{formatEventDate(ev.eventDate)}</p>
+                    <h3 className="mt-2 text-lg font-bold text-gray-900">{ev.title}</h3>
+                    {ev.timeText && (
+                      <p className="mt-2 text-sm text-gray-600 flex justify-start items-center gap-3 ml-0.5"><MdOutlineMoreTime size={20} fill='red' /> {ev.timeText}</p>
+                    )}
+                    {ev.venue && (
+                      <p className="mt-1.5 text-sm text-gray-600 flex justify-start items-center gap-3"><MdAddLocation size={22} fill='red' /> {ev.venue}</p>
+                    )}
+                  </div>
+                  <Link href={donorHref} className="keep-hover inline-block mt-4 px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600">
+                    Join as Donor
+                  </Link>
                 </div>
-                <Link href={donorHref} className="keep-hover inline-block mt-4 px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600">
-                  Join as Donor
-                </Link>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FAQ (animated accordion) */}
       <section className="bg-gray-50">

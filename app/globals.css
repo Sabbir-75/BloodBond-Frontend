@@ -94,9 +94,9 @@ a:not(.keep-hover):hover {
   box-shadow: 0 12px 28px rgba(220, 38, 38, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-/* Team marquee (Home page, "Meet Our Team"): card gulo baam dike
-   cholte thake, hover korle theme jay. List-ta duibar bosano hoy,
-   tai -50% porjonto gelei loop-ta seamless hoy. */
+/* Team marquee (Home page, "Our Team Members"): the cards slide to the
+   left and pause on hover. The list is rendered twice, so sliding to
+   -50% makes the loop seamless. */
 @keyframes teamMarquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -107,13 +107,13 @@ a:not(.keep-hover):hover {
 .team-marquee:hover .team-marquee-track {
   animation-play-state: paused;
 }
-/* Dui pashe halka fade - marquee-ta professional lage. */
+/* Soft fade on both sides - makes the marquee look professional. */
 .team-marquee {
   -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
   mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
 }
-/* Gaming / angled card: kona kata (clip-path). Lal border-ta baire-r
-   lal div theke ashe, vitore-r sada div-ta eki shape-e kata. */
+/* Gaming / angled card: cut corners (clip-path). The red border comes
+   from the red div outside; the white div inside is cut the same way. */
 .team-card-clip {
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
 }
@@ -138,13 +138,84 @@ a:not(.keep-hover):hover {
   }
 }
 
+/* ---- Background animation (components/BackgroundAnimation.js) ----
+   A fixed layer behind everything: soft red orbs drifting slowly +
+   small blood cells floating up. Very light red, low opacity - the
+   content on top stays 100% clear. Never blocks clicks, never scrolls. */
+.bg-animation {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Large soft orbs: radial gradient fading to transparent + blur,
+   drifting with transform only (cheap for the GPU). */
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.07) 0%, rgba(220, 38, 38, 0) 70%);
+  filter: blur(40px);
+  will-change: transform;
+}
+.bg-orb-1 {
+  width: 560px;
+  height: 560px;
+  top: -180px;
+  left: -140px;
+  animation: bgOrbDrift 34s ease-in-out infinite alternate;
+}
+.bg-orb-2 {
+  width: 480px;
+  height: 480px;
+  top: 32%;
+  right: -180px;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.06) 0%, rgba(220, 38, 38, 0) 70%);
+  animation: bgOrbDrift 40s ease-in-out infinite alternate-reverse;
+}
+.bg-orb-3 {
+  width: 420px;
+  height: 420px;
+  bottom: -160px;
+  left: 22%;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.05) 0%, rgba(220, 38, 38, 0) 70%);
+  animation: bgOrbDrift 28s ease-in-out infinite alternate;
+}
+@keyframes bgOrbDrift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(70px, 50px) scale(1.12); }
+}
+
+/* Small blood cells: start just below the screen, float up past the
+   top with a gentle sideways sway, then loop. Size, position, speed
+   and delay are set inline per cell in the component. */
+.bg-cell {
+  position: absolute;
+  bottom: -40px;
+  border-radius: 50%;
+  animation-name: bgCellFloat;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes bgCellFloat {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(14px, -28vh); }
+  50% { transform: translate(-12px, -56vh); }
+  75% { transform: translate(10px, -84vh); }
+  100% { transform: translate(0, -114vh); }
+}
+
 /* If the user prefers less motion, turn animations off. */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-float,
   .animate-pulse-ring,
   .animate-hero-zoom,
-  .team-marquee-track {
+  .team-marquee-track,
+  .bg-orb,
+  .bg-cell {
     animation: none;
   }
   .reveal {

@@ -24,14 +24,16 @@ function RegisterForm() {
   const loginHref = next ? '/login?next=' + encodeURIComponent(next) : '/login';
   const [form, setForm] = useState({
     fullName: '', email: '', password: '', phone: '', role: 'Acceptor',
-    occupation: '', division: '', district: '', upazila: '', bloodGroup: '',
+    occupation: '', division: '', district: '', upazila: '', bloodGroup: '', nidNumber: '',
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Profile photo (OPTIONAL) - click the round preview to pick a file.
-  // The photo is resized before upload (lib/photo.js, max 512px JPEG).
+  // Profile photo - click the round preview to pick a file.
+  // REQUIRED for donors (the admin verifies the applicant before approving);
+  // optional for acceptors. The photo is resized before upload
+  // (lib/photo.js, max 512px JPEG).
   const [photo, setPhoto] = useState('');
   const [photoError, setPhotoError] = useState('');
   const photoInputRef = useRef(null);
@@ -62,10 +64,28 @@ function RegisterForm() {
       setError('Blood group is required for donors.');
       return;
     }
+    // Donor verification: photo + NID number are required for donors.
+    // The admin checks the NID and calls the phone number before approving.
+    if (form.role === 'Donor' && !photo) {
+      setError('Please add a profile photo.');
+      return;
+    }
+    const nid = form.nidNumber.trim();
+    if (form.role === 'Donor' && !nid) {
+      setError('NID number is required for donors.');
+      return;
+    }
+    if (nid && !(/^\d+$/.test(nid) && [10, 13, 17].includes(nid.length))) {
+      setError('NID number must be 10, 13 or 17 digits.');
+      return;
+    }
     setLoading(true);
     try {
       // Without a photo, undefined is sent - the backend then saves no photo.
-      await apiFetch('/auth/register', { method: 'POST', body: { ...form, photo: photo || undefined } });
+      await apiFetch('/auth/register', {
+        method: 'POST',
+        body: { ...form, nidNumber: nid || undefined, photo: photo || undefined },
+      });
       setSuccess('Registered! You can log in once the admin approves your account.');
     } catch (err) {
       setError(err.message);
@@ -102,10 +122,14 @@ function RegisterForm() {
               <Avatar photo={photo || null} name={form.fullName || '?'} className="w-20 h-20 text-2xl" />
             </button>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-700">Profile Photo (optional)</p>
+              <p className="text-sm font-medium text-gray-700">
+                {form.role === 'Donor' ? 'Profile Photo (required for donors)' : 'Profile Photo (optional)'}
+              </p>
               <p className="text-xs text-gray-500 mt-1">
                 Click the round photo to choose a picture from your phone or computer.
-                You can skip the photo if you want.
+                {form.role === 'Donor'
+                  ? ' The admin checks your photo and NID before approving.'
+                  : ' You can skip the photo if you want.'}
               </p>
               {photo && (
                 <button type="button" onClick={() => setPhoto('')} className="mt-1 text-xs text-brand-600 font-medium">
@@ -161,6 +185,22 @@ function RegisterForm() {
                 </select>
               </div>
             )}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {form.role === 'Donor' ? 'NID Number (required)' : 'NID Number (optional)'}
+              </label>
+              <input
+                value={form.nidNumber}
+                onChange={(e) => set('nidNumber', e.target.value)}
+                required={form.role === 'Donor'}
+                inputMode="numeric"
+                className={inputClass}
+                placeholder="10, 13 or 17 digit NID number"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                The admin checks the NID and calls your phone number before approving.
+              </p>
+            </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">

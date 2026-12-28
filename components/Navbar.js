@@ -5,7 +5,8 @@
 // avatar button instead (photo if set, otherwise name initials).
 // Hovering the avatar (desktop) or clicking it (mobile/touch)
 // opens the menu: name + role, then role-based links (My Profile,
-// Admin Dashboard, All Donors, Manage Banks, Team Members...), Logout.
+// Admin Dashboard, All Donors, Manage Banks, Team Members,
+// Manage Events...), Logout.
 
 'use client';
 
@@ -26,7 +27,7 @@ export default function Navbar() {
   const [openMenu, setOpenMenu] = useState(null);
   // Which drawer accordion is open: 'blood' | null.
   const [mobileOpen, setMobileOpen] = useState(null);
-  // Left slide-in drawer (mobile/tablet only) khola kina.
+  // Left slide-in drawer (mobile/tablet only) - open or not.
   const [drawerOpen, setDrawerOpen] = useState(false);
   const desktopNavRef = useRef(null);
   const avatarRef = useRef(null);
@@ -35,11 +36,12 @@ export default function Navbar() {
   const bloodActive = pathname === '/donors' || pathname === '/bloodbanks';
   const dashActive =
     pathname === '/admin' || pathname === '/admin/donors' || pathname === '/admin/bloodbanks' ||
-    pathname === '/admin/team';
+    pathname === '/admin/team' || pathname === '/admin/events';
   // The avatar menu is active when one of its links' pages is open.
   const avatarActive = pathname === '/profile' || pathname === '/request' || dashActive;
 
-  // Avatar menu-r link - role onujai alada.
+  // Avatar menu links - different for each role. The same list is used
+  // in the desktop avatar menu and in the mobile drawer.
   const avatarLinks =
     !user ? [] :
     user.role === 'Donor' ? [
@@ -55,6 +57,7 @@ export default function Navbar() {
       { href: '/admin/donors', label: 'All Donors' },
       { href: '/admin/bloodbanks', label: 'Manage Banks' },
       { href: '/admin/team', label: 'Team Members' },
+      { href: '/admin/events', label: 'Manage Events' },
     ] : [];
 
   // Close menus when the route changes (after navigating to a child).
@@ -158,7 +161,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                aria-label="Menu kholo"
+                aria-label="Open menu"
                 aria-expanded={drawerOpen}
                 className="lg:hidden p-2 -ml-2 rounded-md text-gray-700 hover:bg-brand-100"
               >
@@ -323,7 +326,7 @@ export default function Navbar() {
           <Link href="/contact" onClick={() => setDrawerOpen(false)} className={linkClass('/contact')}>Contact Us</Link>
         </nav>
 
-        {/* Bottom: user area - avatar + nam + role, tarpor link, tarpor Logout */}
+        {/* Bottom: user area - avatar + name + role, then links, then Logout */}
         <div className="border-t border-gray-200 px-4 py-4 shrink-0">
           {user ? (
             <div className="flex flex-col gap-1">

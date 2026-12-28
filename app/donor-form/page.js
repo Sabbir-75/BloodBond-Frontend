@@ -1,14 +1,18 @@
 // BloodBond Frontend - Become a Donor page (professional donor form)
 // Same register API, but role is fixed to Donor, with blood group,
 // cascading Division > District > Upazila, occupation, and availability status.
+// Donor verification: profile photo + NID number are REQUIRED here -
+// the admin checks the NID and calls the phone number before approving.
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch, BLOOD_GROUPS, OCCUPATIONS } from '@/lib/api';
+import { resizePhoto } from '@/lib/photo';
 import { useAuth } from '@/components/AuthContext';
+import Avatar from '@/components/Avatar';
 import LocationSelects, { inputClass } from '@/components/LocationSelects';
 
 export default function DonorFormPage() {
@@ -26,11 +30,17 @@ export default function DonorFormPage() {
   const [form, setForm] = useState({
     fullName: '', email: '', password: '', phone: '',
     occupation: '', division: '', district: '', upazila: '', bloodGroup: '',
-    availabilityStatus: 'Yes',
+    availabilityStatus: 'Yes', nidNumber: '',
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Profile photo (REQUIRED for donors) - click the round preview to pick
+  // a file. The photo is resized before upload (lib/photo.js, max 512px JPEG).
+  const [photo, setPhoto] = useState('');
+  const [photoError, setPhotoError] = useState('');
+  const photoInputRef = useRef(null);
 
   // While the login check runs (or while redirecting), show nothing yet.
   // (All hooks above run first, so the hook order never changes.)
@@ -48,17 +58,45 @@ export default function DonorFormPage() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  async function handlePhotoPick(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setPhotoError('');
+    try {
+      const dataUri = await resizePhoto(file);
+      setPhoto(dataUri);
+    } catch (err) {
+      setPhotoError(err.message);
+    }
+    // The same file can be chosen again.
+    e.target.value = '';
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setSuccess('');
+    // Donor verification: photo + NID number are required.
+    if (!photo) {
+      setError('Please add a profile photo.');
+      return;
+    }
+    const nid = form.nidNumber.trim();
+    if (!nid) {
+      setError('NID number is required for donors.');
+      return;
+    }
+    if (!(/^\d+$/.test(nid) && [10, 13, 17].includes(nid.length))) {
+      setError('NID number must be 10, 13 or 17 digits.');
+      return;
+    }
     setLoading(true);
     try {
       // Role is always Donor here. Availability status is saved on the donor
       // profile right after register (donor can change it later from My Profile).
       await apiFetch('/auth/register', {
         method: 'POST',
-        body: { ...form, role: 'Donor' },
+        body: { ...form, role: 'Donor', photo, nidNumber: nid },
       });
       setSuccess('Thank you! Your donor application is sent. Once the admin approves it, you will appear in the donor list and can log in.');
     } catch (err) {
@@ -85,6 +123,32 @@ export default function DonorFormPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-6 bg-white border border-gray-200 rounded-lg p-5 sm:p-6 space-y-4">
+          {/* Profile photo - round preview, clicking it opens the file picker */}
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => photoInputRef.current && photoInputRef.current.click()}
+              aria-label="Choose a profile photo"
+              className="shrink-0 rounded-full ring-2 ring-brand-500 ring-offset-2 ring-offset-white hover:ring-brand-600"
+            >
+              <Avatar photo={photo || null} name={form.fullName || '?'} className="w-20 h-20 text-2xl" />
+            </button>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-gray-700">Profile Photo (required)</p>
+              <p className="text-xs text-gray-500 mt-1">
+                Click the round photo to choose a picture from your phone or computer.
+                The admin checks your photo and NID before approving.
+              </p>
+              {photo && (
+                <button type="button" onClick={() => setPhoto('')} className="mt-1 text-xs text-brand-600 font-medium">
+                  Remove photo
+                </button>
+              )}
+              {photoError && <p className="mt-1 text-xs text-red-600">{photoError}</p>}
+            </div>
+            <input ref={photoInputRef} type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
+          </div>
+
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
@@ -93,6 +157,20 @@ export default function DonorFormPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
               <input value={form.phone} onChange={(e) => set('phone', e.target.value)} required className={inputClass} placeholder="01XXXXXXXXX" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">NID Number (required)</label>
+              <input
+                value={form.nidNumber}
+                onChange={(e) => set('nidNumber', e.target.value)}
+                required
+                inputMode="numeric"
+                className={inputClass}
+                placeholder="10, 13 or 17 digit NID number"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                The admin checks the NID and calls your phone number before approving.
+              </p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>

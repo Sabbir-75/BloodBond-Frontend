@@ -90,7 +90,7 @@ export default function ProfilePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  // Donor status save (shudhu Donor).
+  // Donor status save (donors only).
   async function handleSave(e) {
     e.preventDefault();
     setMessage('');
@@ -209,7 +209,7 @@ export default function ProfilePage() {
         method: 'PUT',
         body: { currentPassword: pwForm.current, newPassword: pwForm.new },
       });
-      setPwMessage('Password bodle geche.');
+      setPwMessage('Password changed.');
       setPwForm({ current: '', new: '', confirm: '' });
     } catch (err) {
       setPwError(err.message);

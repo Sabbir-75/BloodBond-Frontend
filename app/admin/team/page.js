@@ -123,7 +123,7 @@ export default function AdminTeamPage() {
     }
   }
 
-  // Edit kholo: form-e member-er info boshao.
+  // Open the edit form: fill in the member's info.
   function startEdit(m) {
     setError('');
     setMessage('');
@@ -275,7 +275,7 @@ export default function AdminTeamPage() {
                 </div>
               </div>
 
-              {/* Edit panel - ei member-er card-er nichei khule */}
+              {/* Edit panel - opens under this member's card */}
               {editingId === m.memberId && (
                 <div className="mt-5 border-t border-gray-200 pt-5 space-y-4">
                   <div className="flex items-center gap-4">

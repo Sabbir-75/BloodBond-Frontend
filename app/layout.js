@@ -4,6 +4,7 @@ import './globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import SmoothScroll from '@/components/SmoothScroll';
+import BackgroundAnimation from '@/components/BackgroundAnimation';
 import { AuthProvider } from '@/components/AuthContext';
 import { FAVICON_DATA_URI } from '@/lib/logoData';
 import { Poppins } from 'next/font/google';
@@ -29,6 +30,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={poppins.variable}>
       <body>
+        {/* Subtle blood-themed background (fixed, behind all content) */}
+        <BackgroundAnimation />
         <AuthProvider>
           <SmoothScroll />
           <Navbar />

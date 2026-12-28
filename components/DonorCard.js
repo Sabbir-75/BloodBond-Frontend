@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from './AuthContext';
+import Avatar from './Avatar';
 
 // Status badge colors: Yes = green, No = red, NotSure = amber.
 function statusBadge(status) {
@@ -85,8 +86,18 @@ export default function DonorCard({ donor }) {
         </span>
       </div>
 
-      <h3 className="mt-4 text-lg font-bold text-gray-900">{donor.fullName}</h3>
-      <p className="text-sm text-gray-600">{donor.occupation || '-'}</p>
+      {/* Photo in a circle beside the name (initials if no photo) */}
+      <div className="mt-4 flex items-center gap-3">
+        <Avatar
+          photo={donor.profilePhoto}
+          name={donor.fullName}
+          className="w-12 h-12 text-base ring-2 ring-brand-500"
+        />
+        <div className="min-w-0">
+          <h3 className="text-lg font-bold text-gray-900 break-words">{donor.fullName}</h3>
+          <p className="text-sm text-gray-600">{donor.occupation || '-'}</p>
+        </div>
+      </div>
       <p className="text-sm text-gray-600 mt-1">
         {donor.upazila ? donor.upazila + ', ' : ''}{donor.district}, {donor.division}
       </p>
