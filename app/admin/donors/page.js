@@ -187,7 +187,12 @@ export default function AdminDonorsPage() {
               </div>
             </div>
 
-            <p className="text-sm text-gray-600 mt-3">Phone: {d.Phone || '-'}</p>
+            <p className="text-sm text-gray-600 mt-3">
+              Phone:{' '}
+              {d.Phone ? (
+                <a href={'tel:' + d.Phone} className="text-brand-600 font-medium">{d.Phone}</a>
+              ) : '-'}
+            </p>
             <p className="text-sm text-gray-600 break-words">Email: {d.Email || '-'}</p>
           </div>
         ))}

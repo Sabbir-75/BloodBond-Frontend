@@ -3,10 +3,10 @@
 // "Available Blood" dropdown: Available Donors + Blood Banks.
 // A logged-in user does NOT see name and role written on the right - one ROUND
 // avatar button instead (photo if set, otherwise name initials).
-// Hovering the avatar (desktop) or clicking it (mobile/touch)
-// opens the menu: name + role, then role-based links (My Profile,
+// CLICKING the avatar opens the menu, clicking it again closes it
+// (hover does nothing): name + role, then role-based links (My Profile,
 // Admin Dashboard, All Donors, Manage Banks, Team Members,
-// Manage Events...), Logout.
+// Manage Events...), Logout. Outside click / Escape also close it.
 
 'use client';
 
@@ -214,12 +214,9 @@ export default function Navbar() {
               </>
             )}
             {user && (
-              <div
-                ref={avatarRef}
-                className="relative"
-                onMouseEnter={() => setOpenMenu('avatar')}
-                onMouseLeave={() => setOpenMenu(null)}
-              >
+              // Click to open, click again to close. Hover does nothing,
+              // so the menu stays open while the mouse moves around.
+              <div ref={avatarRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setOpenMenu(openMenu === 'avatar' ? null : 'avatar')}

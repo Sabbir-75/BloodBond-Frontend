@@ -11,6 +11,7 @@ import { MdBloodtype, MdLocationOn, MdEvent, MdPhone } from 'react-icons/md';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from './AuthContext';
 import { getInitials } from './Avatar';
+import EmailComposeModal from './EmailComposeModal';
 
 // Status badge colors: Yes = green, No = red, NotSure = amber.
 function statusBadge(status) {
@@ -45,6 +46,7 @@ export default function DonorCard({ donor }) {
   const [contact, setContact] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [emailOpen, setEmailOpen] = useState(false);
 
   // View Contact button: guest -> Login page. Logged in -> load phone/email from API.
   async function handleContact() {
@@ -68,19 +70,13 @@ export default function DonorCard({ donor }) {
     }
   }
 
-  // Prefilled email request (mailto): blood group, bags, address - ready to Send.
-  // Only built when contact is loaded (never a fake '#' link).
+  // Prefilled email request: blood group, bags, address - ready to edit
+  // and send from the compose popup (EmailComposeModal).
   const mailSubject = 'Blood Needed: ' + donor.bloodGroup;
   const mailBody =
     'Hello ' + donor.fullName + ',\n\n' +
     'I need ' + donor.bloodGroup + ' blood (1-2 bags).\n' +
     'My address: \n\nThank you.';
-  const mailtoLink =
-    contact && contact.Email
-      ? 'mailto:' + contact.Email +
-        '?subject=' + encodeURIComponent(mailSubject) +
-        '&body=' + encodeURIComponent(mailBody)
-      : null;
 
   return (
     <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 flex flex-col card-lift">
@@ -144,16 +140,17 @@ export default function DonorCard({ donor }) {
             <MdPhone aria-hidden="true" />
             Call {contact.Phone || 'Donor'}
           </a>
-          {mailtoLink && (
-            <a
-              href={mailtoLink}
-              className="keep-hover block w-full text-center px-4 py-2 text-sm font-medium text-brand-600 border border-brand-500 rounded-md hover:bg-brand-500 hover:text-white"
+          {contact.Email && (
+            <button
+              type="button"
+              onClick={() => setEmailOpen(true)}
+              className="w-full text-center px-4 py-2 text-sm font-medium text-brand-600 border border-brand-500 rounded-md hover:bg-brand-500 hover:text-white"
             >
               Email Donor
-            </a>
+            </button>
           )}
           <p className="text-xs text-gray-500">
-            Email opens ready to send: blood group, bags and address included.
+            Email opens a ready-made message you can edit before sending.
           </p>
         </div>
       )}
@@ -173,6 +170,18 @@ export default function DonorCard({ donor }) {
           <p className="mt-2 text-xs text-gray-500 text-center">Login to see phone &amp; email.</p>
         )}
       </div>
+
+      {/* Email compose popup (prefilled, editable) */}
+      {contact && contact.Email && (
+        <EmailComposeModal
+          open={emailOpen}
+          onClose={() => setEmailOpen(false)}
+          to={contact.Email}
+          toName={donor.fullName}
+          initialSubject={mailSubject}
+          initialBody={mailBody}
+        />
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // BloodBond Frontend - Blood Banks (login required)
 // Which bank has how many bags per group - split by group.
-// Contact a bank with the Phone (tel:) / Email (mailto:) buttons.
+// Contact a bank with the Call (tel:) / Email (compose popup) buttons.
 
 'use client';
 
@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, BLOOD_GROUPS } from '@/lib/api';
 import { useAuth } from '@/components/AuthContext';
+import EmailComposeModal from '@/components/EmailComposeModal';
 
 export default function BloodBanksPage() {
   const { user, ready } = useAuth();
@@ -15,6 +16,8 @@ export default function BloodBanksPage() {
   const [banks, setBanks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // Email compose popup target: { to, toName, subject, body } or null.
+  const [emailTarget, setEmailTarget] = useState(null);
 
   useEffect(() => {
     if (ready && !user) router.replace('/login?next=/bloodbanks');
@@ -117,12 +120,18 @@ export default function BloodBanksPage() {
                         </a>
                       )}
                       {b.email && (
-                        <a
-                          href={'mailto:' + b.email + '?subject=' + encodeURIComponent(mailSubject) + '&body=' + encodeURIComponent(mailBody)}
-                          className="keep-hover block w-full text-center px-4 py-2 text-sm font-medium text-brand-600 border border-brand-500 rounded-md hover:bg-brand-500 hover:text-white"
+                        <button
+                          type="button"
+                          onClick={() => setEmailTarget({
+                            to: b.email,
+                            toName: b.bankName,
+                            subject: mailSubject,
+                            body: mailBody,
+                          })}
+                          className="block w-full text-center px-4 py-2 text-sm font-medium text-brand-600 border border-brand-500 rounded-md hover:bg-brand-500 hover:text-white"
                         >
                           Email Bank
-                        </a>
+                        </button>
                       )}
                     </div>
                   </div>
@@ -132,6 +141,18 @@ export default function BloodBanksPage() {
           </section>
         );
       })}
+
+      {/* Email compose popup (prefilled, editable) */}
+      {emailTarget && (
+        <EmailComposeModal
+          open={true}
+          onClose={() => setEmailTarget(null)}
+          to={emailTarget.to}
+          toName={emailTarget.toName}
+          initialSubject={emailTarget.subject}
+          initialBody={emailTarget.body}
+        />
+      )}
     </div>
   );
 }
