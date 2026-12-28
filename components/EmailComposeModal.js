@@ -4,10 +4,16 @@
 // has no email service, so sending happens in the user's own mail app
 // ("Open in Mail App") - or they can copy the message and paste it
 // anywhere. Close with the X, the dark overlay, or Escape.
+//
+// IMPORTANT: rendered through a portal into <body>. The popup is opened
+// from inside donor/bank cards, and those cards lift on hover
+// (transform) - a transformed ancestor makes position:fixed jump and
+// flicker. The portal escapes the card, so the popup stays rock steady.
 
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MdClose, MdMailOutline, MdContentCopy, MdCheck } from 'react-icons/md';
 
 export default function EmailComposeModal({ open, onClose, to, toName, initialSubject, initialBody }) {
@@ -38,7 +44,7 @@ export default function EmailComposeModal({ open, onClose, to, toName, initialSu
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const mailtoLink =
     'mailto:' + to +
@@ -57,7 +63,7 @@ export default function EmailComposeModal({ open, onClose, to, toName, initialSu
   const inputClass =
     'w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500';
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       {/* Dark overlay - click to close */}
       <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
@@ -66,7 +72,8 @@ export default function EmailComposeModal({ open, onClose, to, toName, initialSu
         role="dialog"
         aria-modal="true"
         aria-label="Send email"
-        className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 animate-fade-up max-h-[90vh] overflow-y-auto"
+        data-lenis-prevent
+        className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 animate-fade-up max-h-[90vh] overflow-y-auto overscroll-contain"
       >
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900">
@@ -142,6 +149,7 @@ export default function EmailComposeModal({ open, onClose, to, toName, initialSu
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
